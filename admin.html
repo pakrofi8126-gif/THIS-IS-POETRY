@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Studio — THIS IS POETRY</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .admin-wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 36px clamp(20px, 5vw, 56px) 80px;
+    }
+    .admin-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 20px;
+      margin-bottom: 34px;
+      border-bottom: 1px solid var(--ink-line-strong);
+    }
+    .admin-gate {
+      max-width: 440px;
+      margin: 80px auto;
+      padding: 32px 28px;
+      background: rgba(255, 253, 249, 0.8);
+      border: 1.5px solid var(--ink-line-strong);
+      box-shadow: var(--shadow-paper);
+    }
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: start;
+    }
+    .admin-panel {
+      background: rgba(255, 253, 249, 0.72);
+      border: 1px solid var(--ink-line);
+      padding: 24px;
+    }
+    .admin-poem-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--ink-line);
+    }
+    .admin-poem-row:last-child {
+      border-bottom: 0;
+    }
+    .badge-tag {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 2px 7px;
+      background: var(--paper-soft);
+      border: 1px solid var(--ink-line-strong);
+    }
+    @media (max-width: 860px) {
+      .admin-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <main class="admin-wrap">
+    <header class="admin-topbar">
+      <div>
+        <span class="mono-kicker">PRIVATE AUTHOR ACCESS</span>
+        <h1 class="section-title" style="margin:0;">THIS IS POETRY &mdash; Admin Studio</h1>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <a href="index.html" class="ghost-btn small" style="text-decoration:none;">&larr; Public Site</a>
+        <button type="button" id="admin-logout-btn" class="ghost-btn small" hidden>Lock Studio</button>
+      </div>
+    </header>
+
+    <!-- Passcode Gate -->
+    <section id="admin-gate" class="admin-gate">
+      <span class="mono-kicker">AUTHOR VERIFICATION</span>
+      <h2 class="serif-subtitle">Unlock Writing Desk</h2>
+      <p class="mono-caption">
+        Only the anthology owner can upload poems or edit mail routing keys. Visitors never see this page.
+      </p>
+      <form id="admin-login-form" class="stacked-form">
+        <label class="field-label">
+          <span>Admin Passcode</span>
+          <input type="password" id="admin-passcode-input" placeholder="Enter passcode (default: ink2026)" required />
+        </label>
+        <div class="comment-submit-row">
+          <button type="submit" class="ink-brush-btn small">
+            <span>unlock studio</span>
+          </button>
+          <span id="admin-login-status" class="mono-status" role="status"></span>
+        </div>
+      </form>
+    </section>
+
+    <!-- Unlocked Admin Workspace -->
+    <div id="admin-workspace" hidden>
+      <div class="admin-grid">
+        <!-- Left Column: Publish Poem + Catalog Management -->
+        <div style="display:flex; flex-direction:column; gap:24px;">
+          <section class="admin-panel">
+            <span class="mono-kicker">PUBLISH VERSE</span>
+            <h2 class="serif-subtitle">Write New Chapter</h2>
+            <form id="admin-composer-form" class="stacked-form">
+              <div class="form-row-2">
+                <label class="field-label">
+                  <span>Poem Title</span>
+                  <input type="text" id="comp-title" placeholder="e.g. Rain Over Cedar" required maxlength="100" />
+                </label>
+                <label class="field-label">
+                  <span>Pillar / Collection</span>
+                  <select id="comp-pillar">
+                    <option value="phantom">I. Phantom</option>
+                    <option value="release">II. Release</option>
+                    <option value="thought">III. Thought</option>
+                  </select>
+                </label>
+              </div>
+
+              <label class="field-label">
+                <span>Epigraph / Short Subtitle (optional)</span>
+                <input type="text" id="comp-epigraph" placeholder="A brief opening line or mood..." maxlength="160" />
+              </label>
+
+              <label class="field-label">
+                <span>Poem Stanzas</span>
+                <textarea id="comp-body" rows="9" placeholder="Write your lines here...&#10;&#10;Blank lines separate stanzas." required></textarea>
+              </label>
+
+              <label class="field-label">
+                <span>Author's Marginalia Note (optional)</span>
+                <input type="text" id="comp-note" placeholder="Where or why this was written..." maxlength="220" />
+              </label>
+
+              <div class="comment-submit-row">
+                <button type="submit" class="ink-brush-btn small">
+                  <span>publish poem</span>
+                </button>
+                <span id="admin-publish-status" class="mono-status" role="status"></span>
+              </div>
+            </form>
+          </section>
+
+          <section class="admin-panel">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
+              <div>
+                <span class="mono-kicker">CATALOG &amp; DEPLOY</span>
+                <h2 class="serif-subtitle" style="margin:0;">Published Poems</h2>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" id="download-poems-js-btn" class="ink-btn small">Download poems.js</button>
+                <button type="button" id="export-json-btn" class="ghost-btn small">Export JSON</button>
+              </div>
+            </div>
+            <p class="mono-caption">
+              Drafts published here appear immediately in this browser. Click <strong>Download poems.js</strong> and replace your project's <code>poems.js</code> to publish globally to all visitors.
+            </p>
+            <div id="admin-poem-list"></div>
+          </section>
+        </div>
+
+        <!-- Right Column: Private Email Routing, Keys & Passcode Hasher -->
+        <div style="display:flex; flex-direction:column; gap:24px;">
+          <section class="admin-panel">
+            <span class="mono-kicker">PRIVATE ROUTING</span>
+            <h2 class="serif-subtitle">Comment Mail &amp; Keys</h2>
+            <p class="mono-caption">
+              Hidden from visitors. Configure where reader comments on poems are delivered.
+            </p>
+            <form id="admin-email-form" class="stacked-form">
+              <label class="field-label">
+                <span>Delivery Provider</span>
+                <select id="adm-provider">
+                  <option value="formsubmit">FormSubmit.co (Email or masked token)</option>
+                  <option value="web3forms">Web3Forms (Access Key)</option>
+                  <option value="serverless">Serverless Proxy (/api/comment — keys on server)</option>
+                  <option value="mailto">Direct Mail App (mailto:)</option>
+                </select>
+              </label>
+
+              <label class="field-label" id="adm-email-wrap">
+                <span>Your Inbox Email or FormSubmit Token</span>
+                <input type="text" id="adm-owner-email" placeholder="poet@example.com or FormSubmit token" />
+              </label>
+
+              <label class="field-label" id="adm-web3forms-wrap" hidden>
+                <span>Web3Forms Access Key</span>
+                <input type="password" id="adm-web3forms-key" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" />
+              </label>
+
+              <label class="field-label" id="adm-serverless-wrap" hidden>
+                <span>Serverless Endpoint Path</span>
+                <input type="text" id="adm-serverless-endpoint" placeholder="/api/comment" />
+              </label>
+
+              <div class="comment-submit-row">
+                <button type="submit" class="ink-btn small">Save Locally</button>
+                <button type="button" id="download-config-js-btn" class="ghost-btn small">Download config.js</button>
+              </div>
+              <span id="adm-email-status" class="mono-status" role="status"></span>
+            </form>
+          </section>
+
+          <section class="admin-panel">
+            <span class="mono-kicker">SECURITY</span>
+            <h2 class="serif-subtitle">Change Admin Passcode</h2>
+            <p class="mono-caption">
+              Generate a SHA-256 hash for your new passcode and download an updated <code>config.js</code> so only you can unlock this page.
+            </p>
+            <form id="admin-passcode-form" class="stacked-form">
+              <label class="field-label">
+                <span>New Passcode</span>
+                <input type="password" id="adm-new-passcode" placeholder="At least 6 characters" minlength="6" required />
+              </label>
+              <div class="comment-submit-row">
+                <button type="submit" class="ghost-btn small">Update Passcode Hash</button>
+                <span id="adm-pass-status" class="mono-status" role="status"></span>
+              </div>
+            </form>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="poems.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

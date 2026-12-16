@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="parchment">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THIS IS POETRY — Privilege The Poet</title>
+  <meta name="description" content="A personal poetry anthology by Privilege The Poet. Read verses, share favorite stanzas via direct links, and send whispers to the poet." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Video-inspired Grainy Charcoal Splash Curtain (6-beat cycle + smooth GPU morph reveal) -->
+  <div id="intro-curtain" class="intro-curtain" aria-label="Intro animation">
+    <div class="intro-grain" aria-hidden="true"></div>
+
+    <div class="intro-stage">
+      <div class="intro-word-slot" aria-live="polite">
+        <span id="intro-cycle-word" class="intro-cycle-word">HELLO</span>
+      </div>
+    </div>
+
+    <div class="intro-dots" aria-hidden="true">
+      <span class="intro-dot active"></span>
+      <span class="intro-dot"></span>
+      <span class="intro-dot"></span>
+      <span class="intro-dot"></span>
+      <span class="intro-dot"></span>
+      <span class="intro-dot"></span>
+    </div>
+
+    <button type="button" id="skip-intro-btn" class="intro-skip-btn">Skip &rarr;</button>
+  </div>
+
+  <!-- Theme 1 Texture & Watermarks (Muted Parchment) -->
+  <div class="paper-grain" aria-hidden="true"></div>
+  <div class="editorial-watermarks" aria-hidden="true">
+    <span class="wm wm-1">I</span>
+    <span class="wm wm-2">&amp;</span>
+    <span class="wm wm-3">III</span>
+  </div>
+
+  <!-- Theme 2 Sky Starfield (Midnight Cloud Edition) -->
+  <div class="nocturne-stars" aria-hidden="true">
+    <span class="star s1"></span>
+    <span class="star s2"></span>
+    <span class="star s3"></span>
+    <span class="star s4"></span>
+    <span class="star s5"></span>
+    <span class="star s6"></span>
+    <span class="star s7"></span>
+    <span class="star s8"></span>
+  </div>
+
+  <!-- Slide-out Visitor Navigation Drawer (Clean: No Admin Settings) -->
+  <aside id="nav-drawer" class="drawer" aria-hidden="true" aria-label="Site navigation">
+    <div class="drawer-backdrop" data-close-drawer></div>
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <div class="drawer-brand">
+          <span class="drawer-brand-title">THIS IS POETRY</span>
+          <span class="mono-label">Privilege The Poet</span>
+        </div>
+        <button class="icon-btn" type="button" data-close-drawer aria-label="Close menu">&times;</button>
+      </div>
+
+      <nav class="drawer-nav">
+        <a href="#hero" data-close-drawer>01. Sanctuary</a>
+        <a href="#anthology" data-close-drawer>02. The Anthology</a>
+        <button type="button" class="drawer-link-btn" id="drawer-filter-saved">03. Saved Pocket (<span id="saved-count-drawer">0</span>)</button>
+        <button type="button" class="drawer-link-btn" id="drawer-summon-mascot">04. Say Hi to Cat Mascot</button>
+        <button type="button" class="drawer-link-btn" id="drawer-replay-intro">05. Replay Intro</button>
+      </nav>
+
+      <hr class="ink-rule" />
+
+      <section class="drawer-section">
+        <h3 class="serif-subtitle">Editions &amp; Themes</h3>
+        <p class="mono-caption" id="drawer-theme-note">
+          Switches automatically by time of day, or pick any palette below.
+        </p>
+        <div class="theme-swatch-grid">
+          <button type="button" class="theme-swatch-btn" data-set-theme="parchment">
+            <span class="swatch-dot" style="background:#e3dacb;"></span> Parchment
+          </button>
+          <button type="button" class="theme-swatch-btn" data-set-theme="nocturne">
+            <span class="swatch-dot" style="background:#081e35;"></span> Nocturne
+          </button>
+          <button type="button" class="theme-swatch-btn" data-set-theme="bordo">
+            <span class="swatch-dot" style="background:#6C151E;"></span> Bordo
+          </button>
+          <button type="button" class="theme-swatch-btn" data-set-theme="green">
+            <span class="swatch-dot" style="background:#0F3D3A;"></span> Green
+          </button>
+          <button type="button" class="theme-swatch-btn" data-set-theme="cream">
+            <span class="swatch-dot" style="background:#F5DABF;"></span> Cream
+          </button>
+        </div>
+        <div class="theme-switch-group" style="margin-top:10px;">
+          <button type="button" class="ghost-btn small" id="drawer-theme-toggle">Cycle Next</button>
+          <button type="button" class="ghost-btn small" id="drawer-theme-auto">Auto by Time</button>
+        </div>
+      </section>
+
+      <hr class="ink-rule" />
+
+      <section class="drawer-section">
+        <h3 class="serif-subtitle">Reader's Note</h3>
+        <p class="mono-caption">
+          Select any line inside a poem to copy a direct quote link, generate a printable quote card, or send a private whisper straight to the poet's inbox.
+        </p>
+      </section>
+    </div>
+  </aside>
+
+  <!-- Main Editorial Canvas -->
+  <main id="top">
+    <!-- HERO SECTION -->
+    <section id="hero" class="hero-frame">
+      <!-- Theme 1 & 5 Artwork: Muted Ink-Etching Portrait -->
+      <div class="hero-art-layer hero-art-parchment" aria-hidden="true">
+        <img src="assets/hero-ink.jpg" alt="" class="hero-art-img" />
+        <div class="hero-art-fade"></div>
+      </div>
+
+      <!-- Theme 2 Artwork: Midnight Sky & Stippled Clouds -->
+      <div class="hero-art-layer hero-art-nocturne" aria-hidden="true">
+        <img src="assets/hero-clouds.jpg" alt="" class="hero-clouds-img" />
+        <div class="hero-clouds-fade"></div>
+      </div>
+
+      <!-- Theme 3 Artwork: Bordo Bull -->
+      <div class="hero-art-layer hero-art-bordo" aria-hidden="true">
+        <img src="assets/hero-bordo.jpg" alt="" class="hero-bordo-img" />
+        <div class="hero-bordo-fade"></div>
+      </div>
+
+      <!-- Theme 4 Artwork: Emerald Cosmic Nebula -->
+      <div class="hero-art-layer hero-art-green" aria-hidden="true">
+        <img src="assets/hero-green.jpg" alt="" class="hero-green-img" />
+        <div class="hero-green-fade"></div>
+      </div>
+
+      <!-- Top Header Bar -->
+      <header class="hero-topbar">
+        <a href="#top" class="vertical-seal" aria-label="This Is Poetry Home">
+          <span class="seal-numerals" aria-hidden="true">
+            <span>I</span>
+            <span>II</span>
+            <span>III</span>
+          </span>
+          <span class="seal-moon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" />
+            </svg>
+          </span>
+          <span class="seal-english" id="hero-seal-caption">Literary Escape</span>
+        </a>
+
+        <div class="topbar-controls">
+          <button type="button" class="text-pill-btn" id="theme-toggle-pill" title="Switches automatically by time of day; click to preview the other edition">
+            <span id="theme-pill-label">Day &middot; Parchment</span>
+          </button>
+          <button type="button" class="text-pill-btn" id="open-saved-pill" title="View saved poems">
+            Pocket (<span id="saved-count-top">0</span>)
+          </button>
+          <button type="button" class="hamburger-btn" id="open-drawer-btn" aria-label="Open menu" aria-expanded="false">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Hero Copy & Visitor CTA -->
+      <div class="hero-content">
+        <div class="hero-copy-block">
+          <span class="hero-eyebrow" id="hero-eyebrow-text">THIS IS POETRY &middot; PRIVILEGE THE POET</span>
+          <h2 class="hero-headline" id="hero-headline-text">
+            AN ESCAPE INTO THE<br />
+            SPACE OF WORDS
+          </h2>
+          <p class="hero-subcopy" id="hero-subcopy-text">
+            When reality feels too confined, truth reveals itself between the lines. Read original verses, share a fleeting stanza with someone you love, and let your thoughts take the shape of ink.
+          </p>
+          <div class="hero-cta-row">
+            <a href="#anthology" class="ink-brush-btn" id="hero-primary-cta">
+              <span id="hero-cta-label">enter the anthology</span>
+            </a>
+            <button type="button" class="mono-link-action" id="hero-featured-btn">open latest poem &rarr;</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Three Literary Pillars Row -->
+      <div class="pillars-row" role="navigation" aria-label="Anthology Themes">
+        <button type="button" class="pillar-item" data-pillar-filter="phantom">
+          <div class="pillar-head">
+            <span class="pillar-numeral">I.</span>
+            <span class="pillar-moon" aria-hidden="true">&#9680;</span>
+            <span class="pillar-name">PHANTOM</span>
+          </div>
+          <p class="pillar-desc">
+            Whispers from beyond.<br />
+            Within the sea of a quiet page<br />
+            The old world fades away.
+          </p>
+        </button>
+
+        <button type="button" class="pillar-item" data-pillar-filter="release">
+          <div class="pillar-head">
+            <span class="pillar-numeral">II.</span>
+            <span class="pillar-moon" aria-hidden="true">&#9681;</span>
+            <span class="pillar-name">RELEASE</span>
+          </div>
+          <p class="pillar-desc">
+            A flash of dark ink.<br />
+            The thin thread of days snaps &mdash;<br />
+            A free spirit takes flight.
+          </p>
+        </button>
+
+        <button type="button" class="pillar-item" data-pillar-filter="thought">
+          <div class="pillar-head">
+            <span class="pillar-numeral">III.</span>
+            <span class="pillar-moon" aria-hidden="true">&#9679;</span>
+            <span class="pillar-name">THOUGHT</span>
+          </div>
+          <p class="pillar-desc">
+            Shadows turn to groves.<br />
+            Within every quill-drawn line &mdash;<br />
+            Whispering stars and voids.
+          </p>
+        </button>
+      </div>
+
+      <!-- Hand-drawn scroll arrow -->
+      <a href="#anthology" class="hero-scroll-arrow" aria-label="Scroll to anthology">
+        <svg viewBox="0 0 28 36" width="22" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 3 C13.5 12, 14.5 20, 14 31" />
+          <path d="M8 24 C10.5 27, 12.5 29.5, 14 32 C15.8 29.2, 18 27, 20.5 24.5" />
+        </svg>
+      </a>
+    </section>
+
+    <!-- ANTHOLOGY SECTION (Visitor Read, Share, Comment Only) -->
+    <section id="anthology" class="anthology-section">
+      <div class="section-header">
+        <div>
+          <span class="mono-kicker">PERSONAL ANTHOLOGY &middot; PRIVILEGE THE POET</span>
+          <h2 class="section-title">Collected Verses &amp; Marginalia</h2>
+        </div>
+      </div>
+
+      <!-- Filter & Search Bar -->
+      <div class="anthology-toolbar">
+        <div class="filter-tabs" role="tablist" aria-label="Filter poems by pillar">
+          <button type="button" class="filter-tab active" data-filter="all" role="tab" aria-selected="true">All Chapters</button>
+          <button type="button" class="filter-tab" data-filter="phantom" role="tab" aria-selected="false">I. Phantom</button>
+          <button type="button" class="filter-tab" data-filter="release" role="tab" aria-selected="false">II. Release</button>
+          <button type="button" class="filter-tab" data-filter="thought" role="tab" aria-selected="false">III. Thought</button>
+          <button type="button" class="filter-tab" data-filter="saved" role="tab" aria-selected="false">Saved Pocket</button>
+        </div>
+
+        <label class="search-box">
+          <span class="sr-only">Search poems</span>
+          <input type="search" id="poem-search" placeholder="search lines, titles, moods..." />
+        </label>
+      </div>
+
+      <!-- Shared Quote Banner -->
+      <div id="shared-link-banner" class="shared-banner" hidden>
+        <span id="shared-banner-text">Opened from a shared stanza link.</span>
+        <button type="button" class="ghost-btn small" id="dismiss-shared-banner">View Full Anthology</button>
+      </div>
+
+      <!-- Poem Cards Grid -->
+      <div id="poem-grid" class="poem-grid" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <!-- Clean Visitor Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-inline">THIS IS POETRY</span>
+        <span class="mono-caption">Privilege The Poet &middot; Day &amp; Night Editions</span>
+      </div>
+      <div class="footer-links">
+        <button type="button" class="mono-link-btn" id="footer-summon-mascot">Summon Mascot</button>
+        <button type="button" class="mono-link-btn" id="footer-replay-intro">Replay Intro</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- POEM READER & COMMENT MODAL -->
+  <div id="poem-modal" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="reader-title">
+    <div class="modal-backdrop" data-close-poem></div>
+    <div class="modal-sheet reader-sheet">
+      <div class="reader-topbar">
+        <div class="reader-meta-left">
+          <span id="reader-pillar-badge" class="pillar-badge">I. PHANTOM</span>
+          <span id="reader-date" class="mono-caption"></span>
+        </div>
+        <div class="reader-actions">
+          <button type="button" class="ghost-btn small" id="toggle-focus-btn" title="Distraction-free chapbook mode">Chapbook Focus</button>
+          <button type="button" class="ghost-btn small" id="reader-bookmark-btn">Save</button>
+          <button type="button" class="ghost-btn small" id="reader-share-poem-btn">Share Poem Link</button>
+          <button type="button" class="icon-btn" data-close-poem aria-label="Close poem">&times;</button>
+        </div>
+      </div>
+
+      <article class="reader-article">
+        <div id="reader-shared-quote-callout" class="quote-callout" hidden>
+          <span class="mono-kicker">SHARED STANZA</span>
+          <blockquote id="reader-shared-quote-text"></blockquote>
+        </div>
+
+        <h2 id="reader-title" class="reader-title"></h2>
+        <p id="reader-epigraph" class="reader-epigraph"></p>
+
+        <p class="selection-hint mono-caption">
+          Tip: Highlight any line below to copy a direct quote link, download a quote card, or comment on that exact verse.
+        </p>
+
+        <div id="reader-body" class="reader-body"></div>
+
+        <p id="reader-copyright" class="poem-copyright">&copy; Privilege The Poet.</p>
+
+        <aside id="reader-author-note" class="author-note" hidden></aside>
+
+        <div class="reader-quote-bar">
+          <button type="button" class="ink-btn small" id="share-favorite-stanza-btn">Create Quote Card / Share Stanza</button>
+        </div>
+      </article>
+
+      <!-- Floating Selection Toolbar -->
+      <div id="selection-toolbar" class="selection-toolbar" hidden>
+        <button type="button" id="sel-share-link">Share Quote Link</button>
+        <button type="button" id="sel-quote-card">Quote Card PNG</button>
+        <button type="button" id="sel-comment-quote">Comment on Line</button>
+      </div>
+
+      <hr class="ink-rule" />
+
+      <!-- Comments Routed Quietly to Author's Email -->
+      <section class="comments-section" aria-labelledby="comments-heading">
+        <div class="comments-head">
+          <div>
+            <h3 id="comments-heading" class="serif-subtitle">Whispers &amp; Reflections</h3>
+            <p class="mono-caption">
+              Leave a note on this poem &mdash; your whisper goes straight to Privilege The Poet's inbox.
+            </p>
+          </div>
+        </div>
+
+        <form id="comment-form" class="comment-form">
+          <div id="comment-quote-preview" class="comment-quote-chip" hidden>
+            <span>Quoting: "<em id="comment-quote-text"></em>"</span>
+            <button type="button" id="clear-comment-quote" aria-label="Remove quoted line">&times;</button>
+          </div>
+
+          <div class="form-row-2">
+            <label class="field-label">
+              <span>Your Name</span>
+              <input type="text" id="comment-author" placeholder="A wandering reader" required maxlength="60" />
+            </label>
+            <label class="field-label">
+              <span>Your Email (optional, for reply)</span>
+              <input type="email" id="comment-reply-email" placeholder="you@example.com" />
+            </label>
+          </div>
+
+          <label class="field-label">
+            <span>Your Comment on This Poem</span>
+            <textarea id="comment-message" rows="3" placeholder="Tell the poet what lingered with you..." required maxlength="1500"></textarea>
+          </label>
+
+          <div class="comment-submit-row">
+            <button type="submit" class="ink-brush-btn small" id="comment-submit-btn">
+              <span>send whisper to poet</span>
+            </button>
+            <span id="comment-delivery-status" class="mono-status" role="status"></span>
+          </div>
+        </form>
+
+        <div id="comments-list" class="comments-list"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- QUOTE CARD PREVIEW & DOWNLOAD MODAL -->
+  <div id="quote-card-modal" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="qc-heading">
+    <div class="modal-backdrop" data-close-qc></div>
+    <div class="modal-sheet qc-sheet">
+      <div class="reader-topbar">
+        <span class="mono-kicker">SHAREABLE QUOTE CARD</span>
+        <button type="button" class="icon-btn" data-close-qc aria-label="Close quote card">&times;</button>
+      </div>
+      <h2 id="qc-heading" class="serif-subtitle">Share Favorite Stanza</h2>
+      <p class="mono-caption">Pick or edit the lines you want to share as a link or printable card.</p>
+
+      <label class="field-label">
+        <span>Selected Stanza / Quote</span>
+        <textarea id="qc-text-input" rows="4"></textarea>
+      </label>
+
+      <div class="qc-preview-wrap">
+        <canvas id="qc-canvas" width="900" height="900"></canvas>
+      </div>
+
+      <div class="qc-actions">
+        <button type="button" class="ink-btn" id="qc-copy-link-btn">Copy Direct Quote Link</button>
+        <button type="button" class="ghost-btn" id="qc-download-btn">Download PNG Card</button>
+        <button type="button" class="ghost-btn" id="qc-native-share-btn" hidden>Share via Device</button>
+      </div>
+      <span id="qc-status" class="mono-status" role="status"></span>
+    </div>
+  </div>
+
+  <!-- READING CAT MASCOT STAGE (Appears from bottom-left corner) -->
+  <div id="mascot-stage" class="mascot-stage" aria-live="polite" hidden>
+    <div id="mascot-actor" class="mascot-actor">
+      <div id="mascot-bubble" class="mascot-bubble" role="dialog" aria-label="Mascot check-in">
+        <button type="button" id="mascot-close-btn" class="mascot-dismiss" aria-label="Dismiss mascot">&times;</button>
+        <p id="mascot-line" class="mascot-line"></p>
+        <div id="mascot-replies" class="mascot-replies"></div>
+        <div id="mascot-followup" class="mascot-followup" hidden></div>
+      </div>
+
+      <!-- Reference Mascot: Black cat with round peach glasses reading an open orange-and-teal book -->
+      <button type="button" id="mascot-sprite-btn" class="mascot-sprite-btn" aria-label="Interact with reading cat mascot">
+        <svg class="mascot-svg" viewBox="0 0 180 185" width="144" height="148" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Soft shadow under book -->
+          <ellipse class="cat-shadow" cx="90" cy="172" rx="54" ry="7" fill="rgba(18, 17, 16, 0.22)" />
+
+          <!-- Left & Right Pointed Ears (with animated ear twitch groups) -->
+          <g class="cat-ear cat-ear-left">
+            <path d="M48 64 L39 20 C39 17, 43 16, 46 19 L74 44 Z" fill="#171C22" stroke="#171C22" stroke-width="2" stroke-linejoin="round" />
+            <path d="M48 56 L43 27 L66 46 Z" fill="#F4A77B" />
+          </g>
+          <g class="cat-ear cat-ear-right">
+            <path d="M132 64 L141 20 C141 17, 137 16, 134 19 L106 44 Z" fill="#171C22" stroke="#171C22" stroke-width="2" stroke-linejoin="round" />
+            <path d="M132 56 L137 27 L114 46 Z" fill="#F4A77B" />
+          </g>
+
+          <!-- Tufty Cat Head & Shoulders -->
+          <path d="M68 106 L62 128 L118 128 L112 106 Z" fill="#171C22" />
+          <path d="M90 36 C122 36, 144 54, 144 76 C144 98, 124 112, 90 112 C56 112, 36 98, 36 76 C36 54, 58 36, 90 36 Z" fill="#171C22" />
+          <!-- Subtle fur tufts on top & cheeks -->
+          <path d="M84 36 L88 28 L92 36 L97 30 L98 37" stroke="#171C22" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M40 72 L33 68 M140 72 L147 68" stroke="#171C22" stroke-width="2.4" stroke-linecap="round" />
+
+          <!-- Whiskers -->
+          <g class="cat-whiskers" stroke="#171C22" stroke-width="2.2" stroke-linecap="round">
+            <path d="M42 79 L18 76" />
+            <path d="M43 87 L19 93" />
+            <path d="M138 79 L162 76" />
+            <path d="M137 87 L161 93" />
+          </g>
+
+          <!-- Big Round Cream Eyes looking softly toward the book -->
+          <g class="cat-eyes">
+            <circle cx="66" cy="76" r="16.5" fill="#F9E9CE" />
+            <circle cx="114" cy="76" r="16.5" fill="#F9E9CE" />
+            <circle class="cat-pupil" cx="69" cy="80" r="8.2" fill="#171C22" />
+            <circle class="cat-pupil" cx="111" cy="80" r="8.2" fill="#171C22" />
+            <circle cx="66" cy="77" r="2.2" fill="#F9E9CE" />
+            <circle cx="108" cy="77" r="2.2" fill="#F9E9CE" />
+          </g>
+
+          <!-- Round Peach-Coral Glasses & Bridge -->
+          <g stroke="#F4A77B" stroke-width="3.6" fill="none" stroke-linecap="round">
+            <circle cx="66" cy="76" r="18.5" />
+            <circle cx="114" cy="76" r="18.5" />
+            <path d="M84.5 75 C87.5 71.5, 92.5 71.5, 95.5 75" stroke-width="3" />
+          </g>
+
+          <!-- Tiny Peach Nose / Smile & Chest Dots -->
+          <path d="M87.5 85.5 C89 87.5, 91 87.5, 92.5 85.5" stroke="#F4A77B" stroke-width="2.4" stroke-linecap="round" />
+          <ellipse cx="67" cy="115" rx="2" ry="3.5" fill="#F4A77B" transform="rotate(-14 67 115)" />
+          <ellipse cx="112" cy="117" rx="1.8" ry="3" fill="#F4A77B" transform="rotate(14 112 117)" />
+
+          <!-- Floating Ink/Inspiration Sparkles above the open book -->
+          <g class="cat-sparkles" fill="#171C22">
+            <circle cx="44" cy="116" r="2.2" />
+            <circle cx="52" cy="112" r="1.5" />
+            <circle cx="136" cy="114" r="2.2" />
+            <circle cx="144" cy="118" r="1.5" />
+          </g>
+
+          <!-- Open Book (Warm Terracotta-Orange Left Cover, Slate-Teal Right Cover, Cream Pages) -->
+          <g class="cat-book">
+            <!-- Cream Pages -->
+            <path d="M36 123 C56 116, 76 118, 90 130 C104 118, 124 116, 144 123 L141 131 L90 138 L39 131 Z" fill="#F8E7CA" />
+            <!-- Left Terracotta Cover -->
+            <path d="M34 124 L86 135 L86 168 L41 168 L34 124 Z" fill="#D97E4A" stroke="#171C22" stroke-width="2.2" stroke-linejoin="round" />
+            <!-- Right Slate-Teal Cover -->
+            <path d="M146 124 L94 135 L94 168 L139 168 L146 124 Z" fill="#467282" stroke="#171C22" stroke-width="2.2" stroke-linejoin="round" />
+            <!-- Book Spine -->
+            <rect x="86" y="133" width="8" height="35" rx="2" fill="#9D6B53" stroke="#171C22" stroke-width="2" />
+            <!-- Subtle page shadow line -->
+            <path d="M40 165 L140 165" stroke="#F4A77B" stroke-width="2" opacity="0.65" />
+          </g>
+
+          <!-- Little Black Paws Holding the Book Sides -->
+          <ellipse cx="37" cy="149" rx="7" ry="10.5" fill="#171C22" />
+          <ellipse cx="143" cy="149" rx="7" ry="10.5" fill="#171C22" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="config.js"></script>
+  <script src="poems.js"></script>
+  <script src="mascot.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
