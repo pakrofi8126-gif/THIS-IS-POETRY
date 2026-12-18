@@ -9,9 +9,9 @@ window.ANTHOLOGY_CONFIG = {
   siteTitle: "THIS IS POETRY — Literary Escape",
   authorName: "Privilege The Poet",
   // Delivery mode: "formsubmit" | "web3forms" | "serverless" | "mailto"
-  deliveryProvider: "formsubmit",
-  ownerEmail: "your-email@example.com",
-  web3formsKey: "",
+  deliveryProvider: "web3forms",
+  ownerEmail: "",
+  web3formsKey: "0ee74a42-73c9-4c99-ab44-cba86f42fe8a",
   serverlessEndpoint: "/api/comment",
   // SHA-256 hash of admin passcode (default passcode: "ink2026" — change inside Admin Studio)
   adminPasscodeHash: "51cfdd7801aca19cff282bc038a0c16f9646523527ce3e4db5fc5d5fe4025cb1",

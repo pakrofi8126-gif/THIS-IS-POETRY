@@ -10,7 +10,7 @@
 (function () {
   const CUSTOM_POEMS_KEY = "ptp_custom_poems_v1";
   const SAVED_POEMS_KEY = "ptp_saved_poems_v1";
-  const COMMENTS_KEY = "ptp_poem_comments_v1";
+  const LEGACY_COMMENTS_KEY = "ptp_poem_comments_v1";
   const EMAIL_CFG_KEY = "ptp_email_config_v1";
   const THEME_OVERRIDE_KEY = "ptp_session_theme_override_v1";
 
@@ -206,18 +206,6 @@
     writeJson(SAVED_POEMS_KEY, updated);
     updateSavedCounters();
     return !exists;
-  }
-
-  function getCommentsForPoem(poemId) {
-    const all = readJson(COMMENTS_KEY, {});
-    return all[poemId] || [];
-  }
-
-  function addCommentLocally(poemId, entry) {
-    const all = readJson(COMMENTS_KEY, {});
-    const list = all[poemId] || [];
-    all[poemId] = [entry, ...list];
-    writeJson(COMMENTS_KEY, all);
   }
 
   // ---------------- VIDEO-INSPIRED 6-BEAT INTRO CURTAIN + ZOOM-THROUGH-O PORTAL ----------------
@@ -443,7 +431,6 @@
       .map((poem) => {
         const meta = PILLAR_META[poem.pillar] || PILLAR_META.phantom;
         const isSaved = saved.includes(poem.id);
-        const commentCount = getCommentsForPoem(poem.id).length;
         const lines = poem.body.split("\n").filter((l) => l.trim().length > 0).slice(0, 4).join("\n");
 
         return `
@@ -468,7 +455,6 @@
                 <button type="button" class="card-text-btn ${isSaved ? "saved" : ""}" data-save-poem="${escapeHtml(poem.id)}">
                   ${isSaved ? "Saved" : "Pocket"}
                 </button>
-                <span class="mono-caption" style="margin:0" title="Reader whispers">${commentCount}w</span>
               </div>
             </div>
           </article>
@@ -522,32 +508,6 @@
     return `${before}<mark class="ink-highlight">${match}</mark>${after}`;
   }
 
-  function renderComments(poemId) {
-    const listEl = document.getElementById("comments-list");
-    if (!listEl) return;
-    const comments = getCommentsForPoem(poemId);
-
-    if (comments.length === 0) {
-      listEl.innerHTML = `<p class="mono-caption">No whispers on this poem yet. Be the first to leave one.</p>`;
-      return;
-    }
-
-    listEl.innerHTML = comments
-      .map(
-        (c) => `
-      <div class="comment-item">
-        <div class="comment-item-head">
-          <span class="comment-item-author">${escapeHtml(c.author)}</span>
-          <span>${escapeHtml(c.dateLabel)}</span>
-        </div>
-        ${c.quote ? `<p class="comment-item-quote">"${escapeHtml(c.quote)}"</p>` : ""}
-        <p class="comment-item-body">${escapeHtml(c.message)}</p>
-      </div>
-    `
-      )
-      .join("");
-  }
-
   function openPoemReader(poemId, highlightQuote = "") {
     const poem = getAllPoems().find((p) => p.id === poemId);
     if (!poem) return;
@@ -598,7 +558,6 @@
 
     setPendingQuote("");
     document.getElementById("comment-delivery-status").textContent = "";
-    renderComments(poem.id);
 
     modal.classList.add("open");
     modal.setAttribute("aria-hidden", "false");
@@ -816,16 +775,10 @@
       return { mode: "remote", note: "Your whisper has been delivered to Privilege The Poet's inbox." };
     }
 
-    const hasTarget = cfg.ownerEmail && cfg.ownerEmail !== "your-email@example.com";
-    if (!hasTarget || cfg.deliveryProvider === "mailto") {
-      return {
-        mode: "mailto",
-        mailtoUrl: buildMailtoFallback(cfg, payload),
-        note: "Your whisper was saved on this page."
-      };
-    }
-
-    if (cfg.deliveryProvider === "web3forms" && cfg.web3formsKey) {
+    if (cfg.deliveryProvider === "web3forms") {
+      if (!cfg.web3formsKey) {
+        throw new Error("Web3Forms access key is not configured yet.");
+      }
       const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
@@ -840,8 +793,24 @@
           message: payload.message
         })
       });
-      if (!res.ok) throw new Error("Web3Forms request failed");
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.success === false) {
+        throw new Error(data.message || "Web3Forms request failed");
+      }
       return { mode: "remote", note: "Your whisper has been sent directly to Privilege The Poet's inbox." };
+    }
+
+    const hasTarget = cfg.ownerEmail && cfg.ownerEmail !== "your-email@example.com";
+    if (!hasTarget) {
+      throw new Error("Email delivery is not configured yet.");
+    }
+
+    if (cfg.deliveryProvider === "mailto") {
+      return {
+        mode: "mailto",
+        mailtoUrl: buildMailtoFallback(cfg, payload),
+        note: "Opening your email app to send your whisper directly to the poet."
+      };
     }
 
     const endpoint = `https://formsubmit.co/ajax/${encodeURIComponent(cfg.ownerEmail)}`;
@@ -861,7 +830,10 @@
       })
     });
 
-    if (!res.ok) throw new Error("FormSubmit delivery failed");
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.success === "false" || data.success === false) {
+      throw new Error(data.message || "FormSubmit delivery failed");
+    }
     return {
       mode: "remote",
       note: "Your whisper has been sent directly to Privilege The Poet's inbox."
@@ -889,6 +861,13 @@
   function init() {
     window.getAllPoems = getAllPoems;
     window.openPoemById = (id) => openPoemReader(id);
+
+    // Clear any previously cached reader whispers so messages never remain on the page
+    try {
+      localStorage.removeItem(LEGACY_COMMENTS_KEY);
+    } catch {
+      // ignore storage access errors
+    }
 
     initThemeScheduler();
 
@@ -1079,18 +1058,6 @@
       submitBtn.disabled = true;
       statusEl.textContent = "Sending whisper to Privilege The Poet...";
 
-      const entry = {
-        author,
-        replyEmail,
-        quote: pendingQuotedLine,
-        message,
-        dateLabel: new Date().toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })
-      };
-
-      addCommentLocally(poem.id, entry);
-      renderComments(poem.id);
-      renderAnthology();
-
       const payload = {
         poemId: poem.id,
         poemTitle: poem.title,
@@ -1104,15 +1071,15 @@
       try {
         const result = await deliverCommentEmail(payload);
         statusEl.textContent = result.note;
-        if (result.mode === "mailto" && result.mailtoUrl && getEmailConfig().ownerEmail !== "your-email@example.com") {
+        if (result.mode === "mailto" && result.mailtoUrl) {
           window.location.href = result.mailtoUrl;
         }
-      } catch {
-        statusEl.textContent = "Whisper saved on this page.";
-      } finally {
-        submitBtn.disabled = false;
         document.getElementById("comment-message").value = "";
         setPendingQuote("");
+      } catch {
+        statusEl.textContent = "Could not send your whisper right now. Please try again later.";
+      } finally {
+        submitBtn.disabled = false;
       }
     });
 
