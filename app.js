@@ -26,6 +26,7 @@
   let pendingQuotedLine = "";
   let lastSelectedText = "";
   let introTimer = null;
+  let introExitTimer = null;
 
   // ---------------- THEME SCHEDULER (5 EDITIONS) ----------------
   const THEME_ORDER = ["parchment", "nocturne", "bordo", "green", "cream"];
@@ -221,34 +222,47 @@
 
   // ---------------- VIDEO-INSPIRED 6-BEAT INTRO CURTAIN + ZOOM-THROUGH-O PORTAL ----------------
   const INTRO_BEATS = [
-    { word: "HELLO", isPoet: false, duration: 1050 },
-    { word: "AKWAABA", isPoet: false, duration: 1050 },
-    { word: "ATUU", isPoet: false, duration: 1050 },
-    { word: "WELCOME", isPoet: false, duration: 1050 },
-    { word: "THIS IS POETRY", isPoet: false, duration: 1150 },
-    { word: "BY PRIVILEGE THE POET", isPoet: true, duration: 1250 }
+    { word: "HELLO", isPoet: false, duration: 760 },
+    { word: "AKWAABA", isPoet: false, duration: 760 },
+    { word: "ATUU", isPoet: false, duration: 760 },
+    { word: "WELCOME", isPoet: false, duration: 760 },
+    { word: "THIS IS POETRY", isPoet: false, duration: 960 },
+    { word: "BY PRIVILEGE THE POET", isPoet: true, duration: 1150 }
   ];
 
-  function hideIntroCurtain(immediate = false) {
+  function prefersReducedMotion() {
+    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  function hideIntroCurtain(immediate = false, skipped = false) {
     const curtain = document.getElementById("intro-curtain");
     const stage = curtain ? curtain.querySelector(".intro-stage") : null;
     if (!curtain) return;
+
     clearTimeout(introTimer);
+    clearTimeout(introExitTimer);
+    introTimer = null;
+    introExitTimer = null;
+
     if (immediate) {
-      document.body.classList.remove("intro-primed", "intro-morph-in");
+      document.body.classList.remove("intro-active", "intro-primed", "intro-morph-in");
       if (stage) stage.style.transformOrigin = "";
       curtain.hidden = true;
-      curtain.classList.remove("intro-exit");
+      curtain.classList.remove("intro-exit", "intro-skip-exit");
       return;
     }
 
-    // Lock zoom origin directly onto the center of the "O" in "POET"
     const oPortal = document.getElementById("intro-o-portal");
-    if (oPortal && stage) {
+    const usePortalZoom = !skipped && Boolean(oPortal) && !prefersReducedMotion();
+
+    if (usePortalZoom && stage) {
+      // Lock zoom origin onto the visual center of the "O" in "POET"
       const stageRect = stage.getBoundingClientRect();
       const oRect = oPortal.getBoundingClientRect();
-      const originX = oRect.left + oRect.width / 2 - stageRect.left;
-      const originY = oRect.top + oRect.height / 2 - stageRect.top;
+      const rawX = oRect.left + oRect.width / 2 - stageRect.left;
+      const rawY = oRect.top + oRect.height / 2 - stageRect.top;
+      const originX = Math.max(0, Math.min(stageRect.width, rawX));
+      const originY = Math.max(0, Math.min(stageRect.height, rawY));
       stage.style.transformOrigin = `${originX.toFixed(1)}px ${originY.toFixed(1)}px`;
       void stage.offsetWidth;
     } else if (stage) {
@@ -256,17 +270,22 @@
       void stage.offsetWidth;
     }
 
-    curtain.classList.add("intro-exit");
+    curtain.classList.remove("intro-exit", "intro-skip-exit");
+    curtain.classList.add(usePortalZoom ? "intro-exit" : "intro-skip-exit");
+    document.body.classList.remove("intro-active");
+
     requestAnimationFrame(() => {
       document.body.classList.add("intro-morph-in");
     });
 
-    setTimeout(() => {
+    const cleanupDelay = usePortalZoom ? 880 : 480;
+    introExitTimer = setTimeout(() => {
       curtain.hidden = true;
-      curtain.classList.remove("intro-exit");
+      curtain.classList.remove("intro-exit", "intro-skip-exit");
       if (stage) stage.style.transformOrigin = "";
       document.body.classList.remove("intro-primed", "intro-morph-in");
-    }, 1020);
+      introExitTimer = null;
+    }, cleanupDelay);
   }
 
   function playIntroCurtain() {
@@ -277,16 +296,21 @@
     if (!curtain || !wordEl) return;
 
     clearTimeout(introTimer);
+    clearTimeout(introExitTimer);
+    introTimer = null;
+    introExitTimer = null;
+
     if (stage) stage.style.transformOrigin = "center center";
     document.body.classList.remove("intro-morph-in");
-    document.body.classList.add("intro-primed");
+    document.body.classList.add("intro-active", "intro-primed");
     curtain.hidden = false;
-    curtain.classList.remove("intro-exit");
+    curtain.classList.remove("intro-exit", "intro-skip-exit");
 
+    const reduceMotion = prefersReducedMotion();
     let step = 0;
     function showBeat() {
       if (step >= INTRO_BEATS.length) {
-        hideIntroCurtain(false);
+        hideIntroCurtain(false, false);
         return;
       }
 
@@ -305,7 +329,8 @@
 
       dots.forEach((d, idx) => d.classList.toggle("active", idx === step));
       step += 1;
-      introTimer = setTimeout(showBeat, beat.duration);
+      const delay = reduceMotion ? Math.round(beat.duration * 0.72) : beat.duration;
+      introTimer = setTimeout(showBeat, delay);
     }
 
     showBeat();
@@ -877,7 +902,7 @@
       playIntroCurtain();
     }
 
-    document.getElementById("skip-intro-btn").addEventListener("click", () => hideIntroCurtain(false));
+    document.getElementById("skip-intro-btn").addEventListener("click", () => hideIntroCurtain(false, true));
     document.getElementById("drawer-replay-intro").addEventListener("click", () => {
       closeDrawer();
       playIntroCurtain();
@@ -1114,6 +1139,11 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
+        const curtain = document.getElementById("intro-curtain");
+        if (curtain && !curtain.hidden && !curtain.classList.contains("intro-exit") && !curtain.classList.contains("intro-skip-exit")) {
+          hideIntroCurtain(false, true);
+          return;
+        }
         closeQuoteCardModal();
         closePoemReader();
         closeDrawer();
