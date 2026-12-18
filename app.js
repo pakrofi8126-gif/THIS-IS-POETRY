@@ -169,9 +169,19 @@
   function getEmailConfig() {
     const base = window.ANTHOLOGY_CONFIG || {};
     const override = readJson(EMAIL_CFG_KEY, {});
+    const cleanOverrideEmail =
+      override.ownerEmail && override.ownerEmail !== "your-email@example.com" ? override.ownerEmail : "";
+    const cleanBaseEmail =
+      base.ownerEmail && base.ownerEmail !== "your-email@example.com" ? base.ownerEmail : "";
+    const overrideProvider = override.deliveryProvider;
+    const overrideUsable =
+      (overrideProvider === "web3forms" && Boolean(override.web3formsKey || base.web3formsKey)) ||
+      (overrideProvider === "serverless" && Boolean(override.serverlessEndpoint || base.serverlessEndpoint)) ||
+      ((overrideProvider === "formsubmit" || overrideProvider === "mailto") && Boolean(cleanOverrideEmail));
+
     return {
-      ownerEmail: override.ownerEmail || base.ownerEmail || "",
-      deliveryProvider: override.deliveryProvider || base.deliveryProvider || "formsubmit",
+      ownerEmail: cleanOverrideEmail || cleanBaseEmail || "",
+      deliveryProvider: overrideUsable ? overrideProvider : (base.deliveryProvider || "formsubmit"),
       web3formsKey: override.web3formsKey || base.web3formsKey || "",
       serverlessEndpoint: override.serverlessEndpoint || base.serverlessEndpoint || "/api/comment"
     };
@@ -779,23 +789,27 @@
       if (!cfg.web3formsKey) {
         throw new Error("Web3Forms access key is not configured yet.");
       }
+      const formData = new FormData();
+      formData.append("access_key", cfg.web3formsKey);
+      formData.append("subject", `[THIS IS POETRY] "${payload.poemTitle}" — from ${payload.author}`);
+      formData.append("from_name", payload.author);
+      if (payload.replyEmail) {
+        formData.append("email", payload.replyEmail);
+        formData.append("replyto", payload.replyEmail);
+      }
+      formData.append("poem_title", payload.poemTitle);
+      formData.append("poem_url", payload.poemUrl);
+      formData.append("quoted_stanza", payload.quote || "(none)");
+      formData.append("message", payload.message);
+
+      // Send as FormData with no custom headers so browsers skip CORS preflight
       const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          access_key: cfg.web3formsKey,
-          subject: `[THIS IS POETRY] "${payload.poemTitle}" — from ${payload.author}`,
-          from_name: payload.author,
-          replyto: payload.replyEmail || undefined,
-          poem_title: payload.poemTitle,
-          poem_url: payload.poemUrl,
-          quoted_stanza: payload.quote || "(none)",
-          message: payload.message
-        })
+        body: formData
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || data.success === false) {
-        throw new Error(data.message || "Web3Forms request failed");
+        throw new Error(data.message || `Web3Forms error (${res.status})`);
       }
       return { mode: "remote", note: "Your whisper has been sent directly to Privilege The Poet's inbox." };
     }
@@ -1076,8 +1090,10 @@
         }
         document.getElementById("comment-message").value = "";
         setPendingQuote("");
-      } catch {
-        statusEl.textContent = "Could not send your whisper right now. Please try again later.";
+      } catch (err) {
+        const detail = err && err.message ? err.message : "Network or email service error.";
+        statusEl.textContent = `Could not send whisper: ${detail}`;
+        console.error("Whisper delivery failed:", err);
       } finally {
         submitBtn.disabled = false;
       }
